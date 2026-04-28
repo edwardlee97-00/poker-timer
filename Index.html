@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>nico德州桌游馆 · 大字体清晰版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: radial-gradient(circle at 20% 30%, #0a0704, #030201);
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Poppins', 'Montserrat', system-ui, sans-serif;
+            padding: 0;
+            margin: 0;
+            overflow: hidden;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+        }
+
+        /* 主容器 - 极小边距，内容更饱满 */
+        .saloon-card {
+            width: 100vw;
+            height: 100vh;
+            max-width: none;
+            background: rgba(10, 8, 6, 0.94);
+            backdrop-filter: blur(2px);
+            border-radius: 0;
+            box-shadow: none;
+            padding: 0.8vh 2vw;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* 标题区域 */
+        .brand {
+            text-align: center;
+            margin-bottom: 0.5vh;
+            border-bottom: 2px solid rgba(212, 175, 55, 0.6);
+            padding-bottom: 0.3vh;
+            flex-shrink: 0;
+        }
+        .brand h1 {
+            font-size: clamp(2rem, 6vh, 3rem);
+            letter-spacing: 3px;
+            background: linear-gradient(135deg, #f7e6c4, #d4af37, #b8860b);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            font-weight: 800;
+        }
+        .brand small {
+            color: #bc9a6c;
+            font-size: clamp(0.9rem, 2.2vh, 1.1rem);
+            font-family: monospace;
+            letter-spacing: 1px;
+            display: inline-block;
+        }
+
+        /* 两列布局 */
+        .two-columns {
+            display: flex;
+            flex: 1;
+            gap: 1.5vw;
+            min-height: 0;
+            overflow: hidden;
+            margin-top: 0.2vh;
+        }
+
+        /* 左侧计时区 */
+        .timer-area {
+            flex: 2.2;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+        .timer-panel {
+            background: rgba(20, 16, 12, 0.85);
+            backdrop-filter: blur(4px);
+            border-radius: 3vh;
+            padding: 2vh 2vw;
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            justify-content: space-between;
+        }
+
+        .current-blinds {
+            text-align: center;
+            margin-bottom: 0.8vh;
+            flex-shrink: 0;
+        }
+        .big-blind {
+            font-size: clamp(2.6rem, 7vh, 4.6rem);
+            font-weight: 800;
+            font-family: monospace;
+            background: #0a0704;
+            display: inline-block;
+            padding: 1.2vh 2.5vw;
+            border-radius: 5vh;
+            color: #f5d742;
+            border: 2px solid #d4af37;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+            letter-spacing: 3px;
+        }
+        .level-badge-sm {
+            background: #1f1a14;
+            display: inline-block;
+            padding: 0.8vh 2.5vw;
+            border-radius: 4vh;
+            font-size: clamp(1.2rem, 2.8vh, 1.5rem);
+            font-weight: 700;
+            color: #e9d6b0;
+            margin-top: 1.2vh;
+            border: 1px solid #7a5a3a;
+        }
+
+        /* 计时器核心区域 */
+        .clock-area {
+            background: #0c0906;
+            border-radius: 5vh;
+            padding: 2vh 1.5vw;
+            margin: 0.8vh 0 1.2vh;
+            text-align: center;
+            border: 1px solid #d4af3770;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .timer-display {
+            font-size: clamp(5.5rem, 16vh, 10rem);
+            font-weight: 800;
+            font-family: 'Digital-7', monospace, 'Courier New';
+            letter-spacing: 1.2vw;
+            background: #020100;
+            display: inline-block;
+            padding: 1.8vh 3vw;
+            border-radius: 5vh;
+            color: #f7d44a;
+            text-shadow: 0 0 18px rgba(247,212,74,0.7);
+            border: 2px solid #b8860b;
+            width: auto;
+            margin: 0 auto;
+        }
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 1.5vw;
+            margin-top: 2.2vh;
+            flex-wrap: wrap;
+        }
+        button {
+            background: #2c241c;
+            border: none;
+            font-weight: 700;
+            padding: 1.2vh 2vw;
+            border-radius: 5vh;
+            color: #f0e2c5;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: clamp(1.1rem, 2.8vh, 1.4rem);
+            border: 1px solid #7a6233;
+            transition: all 0.1s ease;
+            min-width: 95px;
+        }
+        button:active {
+            transform: scale(0.96);
+            background: #4f3927;
+        }
+        .btn-primary { background: #a8682c; color: #fff1df; border-color: #e4a33e; }
+        .btn-warning { background: #7a562a; }
+        .btn-danger { background: #823b26; }
+        .btn-special { background: #2a5a4a; border-color: #4f9f7a; }
+        .btn-secondary { background: #3a2c1c; border-color: #8a6a3a; }
+
+        /* 筹码比例区域 - 字体加大，酒筹→筹码 */
+        .chip-ratio {
+            margin-top: 1.2vh;
+            background: #16110cbb;
+            border-radius: 4vh;
+            padding: 1.5vh 1.5vw;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        .chip-ratio p {
+            display: flex;
+            justify-content: center;
+            gap: 2.5vw;
+            flex-wrap: wrap;
+            font-size: clamp(1.1rem, 2.8vh, 1.4rem);
+            font-weight: 700;
+            color: #f0e2c0;
+            margin-bottom: 0.6vh;
+        }
+        .chip-ratio span {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8vw;
+        }
+        .chip-yellow, .chip-blue, .chip-red {
+            width: clamp(22px, 3.2vh, 28px);
+            height: clamp(22px, 3.2vh, 28px);
+            border-radius: 50%;
+            box-shadow: 0 0 6px rgba(255,215,0,0.6);
+        }
+        .chip-yellow { background: #f5c542; }
+        .chip-blue { background: #3b82f6; }
+        .chip-red { background: #e53e3e; }
+        .disclaimer {
+            font-size: clamp(0.9rem, 2.2vh, 1.05rem);
+            color: #c2a874;
+            text-align: center;
+            border-top: 1px dashed #5f4e34;
+            padding-top: 0.8vh;
+            letter-spacing: 0.5px;
+        }
+
+        /* 右侧区域 */
+        .right-stack {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 2vh;
+            min-width: 0;
+        }
+        .cups-panel {
+            background: rgba(20, 16, 12, 0.85);
+            backdrop-filter: blur(4px);
+            border-radius: 3vh;
+            padding: 2vh 1.5vw;
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            text-align: center;
+            flex: 1.2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .cups-title {
+            font-size: clamp(1.8rem, 4.5vh, 2.2rem);
+            font-weight: bold;
+            color: #ecdca8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5vw;
+            margin-bottom: 1.2vh;
+        }
+        .cups-value {
+            font-size: clamp(3.8rem, 9vh, 5.5rem);
+            font-weight: 800;
+            font-family: monospace;
+            background: #0a0704;
+            padding: 1.2vh 1.8vw;
+            border-radius: 5vh;
+            color: #f7d44a;
+            letter-spacing: 1vw;
+            margin: 1.2vh 0;
+            border: 2px solid #b8860b;
+        }
+        .cups-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1.2vw;
+            margin-top: 0.8vh;
+        }
+        .cups-buttons button {
+            padding: 0.8vh 1.5vw;
+            font-size: clamp(1.1rem, 2.6vh, 1.3rem);
+            min-width: 75px;
+        }
+
+        /* 盲注阶梯列表 - 字体明显加大 */
+        .future-levels-panel {
+            background: rgba(20, 16, 12, 0.85);
+            backdrop-filter: blur(4px);
+            border-radius: 3vh;
+            padding: 1.8vh 1.5vw;
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            flex: 1.5;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .future-levels-panel h3 {
+            color: #ecdca8;
+            font-size: clamp(1.4rem, 3.5vh, 1.8rem);
+            text-align: center;
+            margin-bottom: 1.2vh;
+            border-left: 6px solid #d4af37;
+            padding-left: 1vw;
+            font-weight: 700;
+        }
+        .level-compact-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1vh;
+            overflow-y: auto;
+            flex: 1;
+            padding-right: 0.5vw;
+        }
+        .level-card {
+            background: #120e0a;
+            border-radius: 2.5vh;
+            padding: 1vh 1.2vw;
+            border-left: 5px solid #7a6233;
+        }
+        .level-card.active {
+            background: #2a2418;
+            border-left-color: #e2a14e;
+        }
+        .level-card .level-num {
+            font-size: clamp(1rem, 2.3vh, 1.2rem);
+            color: #cbbf93;
+            font-weight: 700;
+        }
+        .level-card .level-blinds {
+            font-size: clamp(1.2rem, 3vh, 1.5rem);
+            font-weight: 800;
+            font-family: monospace;
+            color: #f5e2c0;
+            margin: 0.6vh 0;
+        }
+        .level-card .level-duration {
+            font-size: clamp(0.95rem, 2.2vh, 1.1rem);
+            color: #9e8a6e;
+            font-weight: 500;
+        }
+
+        footer {
+            flex-shrink: 0;
+            margin-top: 0.8vh;
+            text-align: center;
+            font-size: clamp(0.85rem, 2vh, 1rem);
+            color: #7a684a;
+            border-top: 1px solid #3a2e1e;
+            padding-top: 0.6vh;
+        }
+
+        .level-compact-list::-webkit-scrollbar {
+            width: 5px;
+        }
+        .level-compact-list::-webkit-scrollbar-track {
+            background: #1a140e;
+        }
+        .level-compact-list::-webkit-scrollbar-thumb {
+            background: #b8860b;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+<div class="saloon-card">
+    <div class="brand">
+        <h1>🍺 nico德州桌游馆 · 计时器</h1>
+        <small>全屏超清 · 盲注轮回</small>
+    </div>
+
+    <div class="two-columns">
+        <div class="timer-area">
+            <div class="timer-panel">
+                <div class="current-blinds">
+                    <div class="big-blind" id="currentBlindBig">🍺 0 / 0</div>
+                    <div class="level-badge-sm" id="levelBadgeSmall">第 1 级</div>
+                </div>
+                <div class="clock-area">
+                    <div class="timer-display" id="timerDisplay">10:00</div>
+                    <div class="timer-controls">
+                        <button id="startBtn" class="btn-primary">▶ 开始</button>
+                        <button id="pauseBtn" class="btn-warning">⏸ 暂停</button>
+                        <button id="resetBtn" class="btn-danger">🔄 重置</button>
+                        <button id="prevLevelBtn" class="btn-secondary">⏪ 上一级</button>
+                        <button id="nextLevelBtn" class="btn-special">⏩ 下一级</button>
+                    </div>
+                </div>
+                <div class="chip-ratio">
+                    <p>
+                        <span><i class="chip-yellow"></i> 黄色筹码 : 100</span>
+                        <span><i class="chip-blue"></i> 蓝色筹码 : 1000</span>
+                        <span><i class="chip-red"></i> 红色筹码 : 10000</span>
+                    </p>
+                    <div class="disclaimer">🍻 虚拟筹码 · 仅限酒馆内娱乐使用，不兑换实物</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="right-stack">
+            <div class="cups-panel">
+                <div class="cups-title">
+                    <span>🍻</span> 总杯数 <span>🍻</span>
+                </div>
+                <div class="cups-value" id="totalCupsDisplay">0</div>
+                <div class="cups-buttons">
+                    <button id="cupDecrementBtn" class="btn-warning">-1 杯</button>
+                    <button id="cupIncrementBtn" class="btn-primary">+1 杯</button>
+                    <button id="cupResetBtn" class="btn-danger">清零</button>
+                </div>
+            </div>
+
+            <div class="future-levels-panel">
+                <h3>📋 盲注阶梯 (无限轮回)</h3>
+                <div id="compactLevelList" class="level-compact-list"></div>
+            </div>
+        </div>
+    </div>
+    <footer>🎲 自动轮回 · 可回退级别 · 倒计时1分钟提醒 | 酒馆专用·大字清晰版</footer>
+</div>
+
+<script>
+    // ========= 核心逻辑保持不变，仅视觉增强 =========
+    const CUSTOM_LEVELS = [
+        { level: 1, sb: 100, bb: 200, durationSec: 600 },
+        { level: 2, sb: 200, bb: 400, durationSec: 600 },
+        { level: 3, sb: 400, bb: 800, durationSec: 600 },
+        { level: 4, sb: 800, bb: 1600, durationSec: 600 },
+        { level: 5, sb: 1000, bb: 2000, durationSec: 600 },
+        { level: 6, sb: 2000, bb: 4000, durationSec: 600 },
+        { level: 7, sb: 4000, bb: 8000, durationSec: 600 },
+        { level: 8, sb: 8000, bb: 16000, durationSec: 600 },
+        { level: 9, sb: 10000, bb: 20000, durationSec: 600 }
+    ];
+
+    let levels = [...CUSTOM_LEVELS];
+    let currentLevelIndex = 0;
+    let timeRemainingSec = levels[0]?.durationSec || 600;
+    let timerInterval = null;
+    let isRunning = false;
+    let totalCups = 0;
+    
+    let hasSpokenForCurrentLevel = false;
+    let audioAllowed = false;
+    const WARNING_MESSAGE = "距离下一级别还有一分钟";
+
+    const timerDisplay = document.getElementById('timerDisplay');
+    const currentBlindBig = document.getElementById('currentBlindBig');
+    const levelBadgeSmall = document.getElementById('levelBadgeSmall');
+    const compactLevelList = document.getElementById('compactLevelList');
+    const totalCupsDisplay = document.getElementById('totalCupsDisplay');
+
+    function formatTime(seconds) {
+        if (seconds < 0) seconds = 0;
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    function speakWarning() {
+        if (!audioAllowed) return;
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(WARNING_MESSAGE);
+            utterance.lang = 'zh-CN';
+            utterance.rate = 0.95;
+            utterance.pitch = 1.2;
+            utterance.volume = 1;
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+    
+    function enableAudioAndTest() {
+        if (audioAllowed) return;
+        audioAllowed = true;
+        if ('speechSynthesis' in window) {
+            const silent = new SpeechSynthesisUtterance(' ');
+            silent.volume = 0;
+            window.speechSynthesis.speak(silent);
+        }
+    }
+    
+    function checkAndSpeakOneMinuteWarning() {
+        if (!isRunning) return;
+        if (!audioAllowed) return;
+        if (timeRemainingSec === 60 && !hasSpokenForCurrentLevel) {
+            speakWarning();
+            hasSpokenForCurrentLevel = true;
+        }
+        if (timeRemainingSec > 60) hasSpokenForCurrentLevel = false;
+    }
+
+    function updateTimerUI() {
+        const current = levels[currentLevelIndex];
+        if (current) {
+            currentBlindBig.innerText = `🍺 ${current.sb} / ${current.bb}`;
+            const minsTotal = Math.floor(current.durationSec / 60);
+            levelBadgeSmall.innerText = `第 ${current.level} 级  |  ${minsTotal}min`;
+        }
+        timerDisplay.innerText = formatTime(timeRemainingSec);
+        checkAndSpeakOneMinuteWarning();
+    }
+
+    function renderCompactLevelList() {
+        if (!compactLevelList) return;
+        const startIdx = currentLevelIndex;
+        const maxShow = 4;
+        const levelsToShow = [];
+        for (let i = 0; i < maxShow; i++) {
+            let idx = (startIdx + i) % levels.length;
+            if (levelsToShow.length < maxShow) {
+                levelsToShow.push({ ...levels[idx], originalIndex: idx, isCyclic: idx < startIdx });
+            }
+        }
+        if (levelsToShow.length === 0) {
+            compactLevelList.innerHTML = '<div style="color:#9e8a6e; text-align:center;">终局</div>';
+            return;
+        }
+        compactLevelList.innerHTML = '';
+        levelsToShow.forEach((lvl) => {
+            const isActive = (lvl.originalIndex === currentLevelIndex);
+            const card = document.createElement('div');
+            card.className = 'level-card';
+            if (isActive) card.classList.add('active');
+            const cycleHint = (lvl.isCyclic && !isActive) ? ' (轮回)' : '';
+            card.innerHTML = `
+                <div class="level-num">级别 ${lvl.level}${cycleHint}</div>
+                <div class="level-blinds">${lvl.sb} / ${lvl.bb}</div>
+                <div class="level-duration">⏱️ ${Math.floor(lvl.durationSec / 60)} 分钟</div>
+            `;
+            compactLevelList.appendChild(card);
+        });
+    }
+
+    function updateCupsDisplay() { totalCupsDisplay.innerText = totalCups; }
+    function stopTimer() { if (timerInterval) { clearInterval(timerInterval); timerInterval = null; } isRunning = false; }
+    function startTimer() {
+        if (timerInterval) stopTimer();
+        if (timeRemainingSec <= 0) { handleNextLevel(); return; }
+        isRunning = true;
+        timerInterval = setInterval(() => {
+            if (!isRunning) return;
+            if (timeRemainingSec <= 1) { stopTimer(); autoAdvance(); }
+            else { timeRemainingSec--; updateTimerUI(); }
+        }, 1000);
+    }
+    function autoAdvance() {
+        const nextIndex = (currentLevelIndex + 1) % levels.length;
+        goToLevel(nextIndex);
+        hasSpokenForCurrentLevel = false;
+        if (!isRunning && timeRemainingSec > 0) startTimer();
+        else if (isRunning) startTimer();
+        updateTimerUI(); renderCompactLevelList();
+    }
+    function handlePrevLevel() {
+        stopTimer();
+        let prevIndex = currentLevelIndex - 1;
+        if (prevIndex < 0) prevIndex = levels.length - 1;
+        goToLevel(prevIndex);
+        hasSpokenForCurrentLevel = false;
+        if (timeRemainingSec > 0) startTimer(); else startTimer();
+        renderCompactLevelList(); updateTimerUI();
+    }
+    function handleNextLevel() {
+        stopTimer();
+        const nextIndex = (currentLevelIndex + 1) % levels.length;
+        goToLevel(nextIndex);
+        hasSpokenForCurrentLevel = false;
+        if (timeRemainingSec > 0) startTimer(); else startTimer();
+        renderCompactLevelList(); updateTimerUI();
+    }
+    function goToLevel(index) {
+        currentLevelIndex = (index + levels.length) % levels.length;
+        timeRemainingSec = levels[currentLevelIndex].durationSec;
+        stopTimer(); isRunning = false;
+        updateTimerUI(); renderCompactLevelList();
+    }
+    function resetCurrentLevel() {
+        const wasRunning = isRunning;
+        if (wasRunning) stopTimer();
+        timeRemainingSec = levels[currentLevelIndex].durationSec;
+        hasSpokenForCurrentLevel = false;
+        updateTimerUI();
+        if (wasRunning) startTimer();
+        renderCompactLevelList();
+    }
+    function incrementCup() { totalCups++; updateCupsDisplay(); }
+    function decrementCup() { if (totalCups > 0) totalCups--; updateCupsDisplay(); }
+    function resetCups() { totalCups = 0; updateCupsDisplay(); }
+
+    function bindEvents() {
+        const withAudio = (fn) => (...args) => { if (!audioAllowed) enableAudioAndTest(); if (fn) fn(...args); };
+        document.getElementById('startBtn').onclick = withAudio(() => { if (!isRunning && timeRemainingSec > 0) startTimer(); else if (timeRemainingSec <= 0) handleNextLevel(); });
+        document.getElementById('pauseBtn').onclick = withAudio(() => { if (isRunning) stopTimer(); });
+        document.getElementById('resetBtn').onclick = withAudio(resetCurrentLevel);
+        document.getElementById('prevLevelBtn').onclick = withAudio(handlePrevLevel);
+        document.getElementById('nextLevelBtn').onclick = withAudio(handleNextLevel);
+        document.getElementById('cupIncrementBtn').onclick = withAudio(incrementCup);
+        document.getElementById('cupDecrementBtn').onclick = withAudio(decrementCup);
+        document.getElementById('cupResetBtn').onclick = withAudio(resetCups);
+    }
+
+    function init() {
+        levels = CUSTOM_LEVELS.map(lvl => ({ ...lvl, durationSec: lvl.durationSec || 600 }));
+        currentLevelIndex = 0;
+        timeRemainingSec = levels[0].durationSec;
+        updateTimerUI();
+        renderCompactLevelList();
+        bindEvents();
+        updateCupsDisplay();
+        if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
+    }
+    init();
+</script>
+</body>
+</html>
